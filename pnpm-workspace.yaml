@@ -1,0 +1,2 @@
+# Minimum age for new packages before they can be used (in minutes) – 10080 min = 1 week
+minimumReleaseAge: 10080
