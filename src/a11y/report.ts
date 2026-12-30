@@ -162,6 +162,16 @@ const group = (summaries: readonly ScanSummary[]): Grouped => {
       grouped.fixed.set(fp, scans);
     }
   }
+  // An issue that any run of a scan still finds is not fixed in that scan.
+  for (const { elements } of grouped.issues.known.values()) {
+    for (const [fp, { scans }] of elements) {
+      const fixedIn = grouped.fixed.get(fp);
+      scans.forEach((scan) => fixedIn?.delete(scan));
+      if (fixedIn?.size === 0) {
+        grouped.fixed.delete(fp);
+      }
+    }
+  }
   return grouped;
 };
 
@@ -194,8 +204,8 @@ const truncate = (html: string): string =>
 const sorted = (values: Iterable<string>): string[] =>
   [...values].sort((a, b) => a.localeCompare(b));
 
-/** Code in a table cell: pipes would end the cell. */
-const cellCode = (text: string): string => `\`${text.replace(/\|/g, '\\|')}\``;
+/** Pipes would end a table cell. */
+const escapeCell = (text: string): string => text.replace(/\|/g, '\\|');
 
 const renderIssue = ({ rule, elements }: Issue): string => {
   const meta = [
@@ -214,7 +224,8 @@ const renderIssue = ({ rule, elements }: Issue): string => {
     '| Element | Scans |',
     '|---|---|',
     ...rows.map(
-      (row) => `| ${cellCode(row.selector)} | ${sorted(row.scans).join(', ')} |`
+      (row) =>
+        `| \`${escapeCell(row.selector)}\` | ${escapeCell(sorted(row.scans).join(', '))} |`
     ),
   ];
   const html = rows.find((row) => row.html)?.html;

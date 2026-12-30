@@ -155,7 +155,39 @@ describe('countIssues', () => {
   });
 });
 
+describe('repeated runs of a scan', () => {
+  const baseline = ['label-content-name-mismatch #a'];
+  const found = summarizeScan('front page', [LINK_NAME('#a')], baseline);
+  const missing = summarizeScan('front page', [], baseline);
+
+  it.each([
+    ['found first', [found, missing]],
+    ['found last', [missing, found]],
+  ])('does not count an issue as fixed when a run finds it (%s)', (_, runs) => {
+    expect(countIssues(runs)).toMatchObject({
+      knownElements: 1,
+      fixedElements: 0,
+    });
+  });
+
+  it('still lists it as fixed for the scans where no run finds it', () => {
+    const infoPage = summarizeScan('info page', [], baseline);
+    const report = renderReport([missing, found, infoPage], {
+      date: new Date('2026-12-30T08:00:00Z'),
+    });
+    expect(report).toContain('- `label-content-name-mismatch #a`: info page\n');
+  });
+});
+
 describe('renderReport', () => {
+  it('escapes pipes in scan names, which would end the table cell', () => {
+    const report = renderReport(
+      [summarizeScan('Home | mobile', [LINK_NAME('#a')], [])],
+      { date: new Date('2026-12-30T08:00:00Z') }
+    );
+    expect(report).toContain('| `#a` | Home \\| mobile |');
+  });
+
   const summaries: ScanSummary[] = [
     summarizeScan(
       'info page',

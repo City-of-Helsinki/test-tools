@@ -167,4 +167,16 @@ describe('baseline files', () => {
       /belongs to scan "Front page!"/
     );
   });
+
+  it('does not overwrite or remove the baseline of another scan', async () => {
+    await writeBaseline(dir, 'Front page', [violation('image-alt', ['#logo'])]);
+
+    await expect(
+      writeBaseline(dir, 'front-page', [violation('label', ['#name'])])
+    ).rejects.toThrow(/belongs to scan "Front page"/);
+    await expect(writeBaseline(dir, 'front-page', [])).rejects.toThrow(
+      /belongs to scan "Front page"/
+    );
+    expect(await readBaseline(dir, 'Front page')).toEqual(['image-alt #logo']);
+  });
 });

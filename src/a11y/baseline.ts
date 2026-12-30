@@ -143,6 +143,8 @@ export const writeBaseline = async (
   scanName: string,
   violations: readonly Violation[]
 ): Promise<void> => {
+  // Throws if the file belongs to another scan.
+  await readBaseline(baselineDir, scanName);
   const file = path.join(baselineDir, scanFileName(scanName));
   if (violations.length === 0) {
     await fs.rm(file, { force: true });
