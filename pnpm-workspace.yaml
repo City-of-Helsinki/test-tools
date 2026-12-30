@@ -1,2 +1,6 @@
 # Minimum age for new packages before they can be used (in minutes) – 10080 min = 1 week
 minimumReleaseAge: 10080
+# Security fix for GHSA-p9q2-3w37-w9wr. Remove once the versions are a week old.
+minimumReleaseAgeExclude:
+  - minimatch@11.0.25
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
