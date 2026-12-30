@@ -66,6 +66,9 @@ jobs:
   publish:
     needs: pack
     runs-on: ubuntu-latest
+    # Allows only main and needs an approval. Also named in the trusted
+    # publisher on npmjs.com, so that no other branch can publish.
+    environment: npm-publish
     permissions:
       id-token: write
     steps:
