@@ -1,6 +1,6 @@
 {
   "name": "@city-of-helsinki/test-tools",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared test tools for City of Helsinki projects",
   "keywords": [
     "playwright",
